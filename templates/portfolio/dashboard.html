@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AssetHub{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+
+<!-- Summary cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+  <div class="stat bg-base-100 rounded-2xl shadow">
+    <div class="stat-title">Investido</div>
+    <div class="stat-value text-lg">R$ {{ summary.total_cost|floatformat:2 }}</div>
+  </div>
+  <div class="stat bg-base-100 rounded-2xl shadow">
+    <div class="stat-title">Valor Atual</div>
+    <div class="stat-value text-lg">R$ {{ summary.total_current|floatformat:2 }}</div>
+  </div>
+  <div class="stat bg-base-100 rounded-2xl shadow">
+    <div class="stat-title">Resultado</div>
+    <div class="stat-value text-lg {% if summary.gain_loss >= 0 %}text-success{% else %}text-error{% endif %}">
+      R$ {{ summary.gain_loss|floatformat:2 }}
+    </div>
+  </div>
+  <div class="stat bg-base-100 rounded-2xl shadow">
+    <div class="stat-title">Rentabilidade</div>
+    <div class="stat-value text-lg {% if summary.gain_loss_pct >= 0 %}text-success{% else %}text-error{% endif %}">
+      {{ summary.gain_loss_pct|floatformat:2 }}%
+    </div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Alocação por Ativo</h2>
+      <canvas id="allocationChart" height="250"></canvas>
+    </div>
+  </div>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Alocação por Classe</h2>
+      <canvas id="classChart" height="250"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Positions table -->
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <h2 class="card-title mb-4">Posições</h2>
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Nome</th>
+            <th>Classe</th>
+            <th>Qtd</th>
+            <th>PM</th>
+            <th>Preço Atual</th>
+            <th>Custo Total</th>
+            <th>Valor Atual</th>
+            <th>Resultado</th>
+            <th>%</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in positions %}
+          <tr>
+            <td class="font-bold">{{ p.asset.ticker }}</td>
+            <td>{{ p.asset.name }}</td>
+            <td><span class="badge badge-outline">{{ p.asset.get_asset_class_display }}</span></td>
+            <td>{{ p.quantity }}</td>
+            <td>R$ {{ p.avg_price|floatformat:2 }}</td>
+            <td>R$ {{ p.current_price|floatformat:2 }}</td>
+            <td>R$ {{ p.total_cost|floatformat:2 }}</td>
+            <td>R$ {{ p.current_value|floatformat:2 }}</td>
+            <td class="{% if p.gain_loss >= 0 %}text-success{% else %}text-error{% endif %}">
+              R$ {{ p.gain_loss|floatformat:2 }}
+            </td>
+            <td class="{% if p.gain_loss_pct >= 0 %}text-success{% else %}text-error{% endif %}">
+              {{ p.gain_loss_pct|floatformat:2 }}%
+            </td>
+            <td>
+              <a href="{% url 'portfolio:transaction_list' p.asset.pk %}" class="btn btn-xs btn-ghost">Transações</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="11" class="text-center text-base-content/50">Nenhuma posição aberta.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const allocationCtx = document.getElementById('allocationChart');
+  new Chart(allocationCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ allocation_labels|safe }},
+      datasets: [{ data: {{ allocation_data|safe }}, borderWidth: 1 }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  const classCtx = document.getElementById('classChart');
+  new Chart(classCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ class_labels|safe }},
+      datasets: [{ data: {{ class_data|safe }}, borderWidth: 1 }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+</script>
+{% endblock %}

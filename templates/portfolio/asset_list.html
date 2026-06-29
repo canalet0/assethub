@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Ativos — AssetHub{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-3xl font-bold">Ativos</h1>
+  <a href="{% url 'portfolio:asset_create' %}" class="btn btn-primary">+ Novo Ativo</a>
+</div>
+
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Nome</th>
+            <th>Classe</th>
+            <th>Setor</th>
+            <th>Corretora</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asset in assets %}
+          <tr>
+            <td class="font-bold">{{ asset.ticker }}</td>
+            <td>{{ asset.name }}</td>
+            <td><span class="badge badge-outline">{{ asset.get_asset_class_display }}</span></td>
+            <td>{{ asset.sector|default:"—" }}</td>
+            <td>{{ asset.broker|default:"—" }}</td>
+            <td class="flex gap-2">
+              <a href="{% url 'portfolio:transaction_list' asset.pk %}" class="btn btn-xs btn-ghost">Transações</a>
+              <a href="{% url 'portfolio:asset_edit' asset.pk %}" class="btn btn-xs btn-outline">Editar</a>
+              <form method="post" action="{% url 'portfolio:asset_delete' asset.pk %}" onsubmit="return confirm('Deletar {{ asset.ticker }}?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-xs btn-error btn-outline">Deletar</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-base-content/50">Nenhum ativo cadastrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

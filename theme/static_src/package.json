@@ -1,0 +1,12 @@
+{
+  "name": "assethub-theme",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tailwindcss -i ./src/styles.css -o ../static/css/styles.css",
+    "watch": "tailwindcss -i ./src/styles.css -o ../static/css/styles.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0",
+    "daisyui": "^4.12.0"
+  }
+}

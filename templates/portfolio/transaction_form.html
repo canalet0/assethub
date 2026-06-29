@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{{ title }} — AssetHub{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <h1 class="text-3xl font-bold mb-2">{{ title }}</h1>
+  <p class="text-base-content/60 mb-6">{{ asset.ticker }} — {{ asset.name }}</p>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      {% crispy form %}
+    </div>
+  </div>
+  <div class="mt-4">
+    <a href="{% url 'portfolio:transaction_list' asset.pk %}" class="btn btn-ghost btn-sm">← Voltar</a>
+  </div>
+</div>
+{% endblock %}
