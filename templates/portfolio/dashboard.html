@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load portfolio_filters %}
 {% block title %}Dashboard — AssetHub{% endblock %}
 
 {% block content %}
@@ -8,16 +9,16 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
   <div class="stat bg-base-100 rounded-2xl shadow">
     <div class="stat-title">Investido</div>
-    <div class="stat-value text-lg">R$ {{ summary.total_cost|floatformat:2 }}</div>
+    <div class="stat-value text-lg">R$ {{ summary.total_cost|brl }}</div>
   </div>
   <div class="stat bg-base-100 rounded-2xl shadow">
     <div class="stat-title">Valor Atual</div>
-    <div class="stat-value text-lg">R$ {{ summary.total_current|floatformat:2 }}</div>
+    <div class="stat-value text-lg">R$ {{ summary.total_current|brl }}</div>
   </div>
   <div class="stat bg-base-100 rounded-2xl shadow">
     <div class="stat-title">Resultado</div>
     <div class="stat-value text-lg {% if summary.gain_loss >= 0 %}text-success{% else %}text-error{% endif %}">
-      R$ {{ summary.gain_loss|floatformat:2 }}
+      R$ {{ summary.gain_loss|brl }}
     </div>
   </div>
   <div class="stat bg-base-100 rounded-2xl shadow">
@@ -72,12 +73,12 @@
             <td>{{ p.asset.name }}</td>
             <td><span class="badge badge-outline">{{ p.asset.get_asset_class_display }}</span></td>
             <td>{{ p.quantity }}</td>
-            <td>R$ {{ p.avg_price|floatformat:2 }}</td>
-            <td>R$ {{ p.current_price|floatformat:2 }}</td>
-            <td>R$ {{ p.total_cost|floatformat:2 }}</td>
-            <td>R$ {{ p.current_value|floatformat:2 }}</td>
+            <td>R$ {{ p.avg_price|brl }}</td>
+            <td>R$ {{ p.current_price|brl }}</td>
+            <td>R$ {{ p.total_cost|brl }}</td>
+            <td>R$ {{ p.current_value|brl }}</td>
             <td class="{% if p.gain_loss >= 0 %}text-success{% else %}text-error{% endif %}">
-              R$ {{ p.gain_loss|floatformat:2 }}
+              R$ {{ p.gain_loss|brl }}
             </td>
             <td class="{% if p.gain_loss_pct >= 0 %}text-success{% else %}text-error{% endif %}">
               {{ p.gain_loss_pct|floatformat:2 }}%

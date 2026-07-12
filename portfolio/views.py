@@ -34,14 +34,16 @@ def dashboard(request: HttpRequest) -> HttpResponse:
 
     summary = calculate_portfolio_summary(positions)
 
-    allocation_labels = [p["asset"].ticker for p in positions]
-    allocation_data = [float(p["current_value"]) for p in positions]
-    class_labels: list[str] = []
+    sorted_positions = sorted(positions, key=lambda p: p["current_value"], reverse=True)
+    allocation_labels = [p["asset"].ticker for p in sorted_positions]
+    allocation_data = [float(p["current_value"]) for p in sorted_positions]
+
     class_data: dict[str, float] = {}
     for p in positions:
         cls = p["asset"].get_asset_class_display()
         class_data[cls] = class_data.get(cls, 0) + float(p["current_value"])
-    class_labels = list(class_data.keys())
+    sorted_class = sorted(class_data.items(), key=lambda x: x[1], reverse=True)
+    class_labels = [item[0] for item in sorted_class]
 
     return render(
         request,
@@ -52,7 +54,7 @@ def dashboard(request: HttpRequest) -> HttpResponse:
             "allocation_labels": allocation_labels,
             "allocation_data": allocation_data,
             "class_labels": class_labels,
-            "class_data": list(class_data.values()),
+            "class_data": [item[1] for item in sorted_class],
         },
     )
 
