@@ -10,3 +10,4 @@ staticfiles/
 .env
 theme/static_src/node_modules/
 theme/static/css/styles.css
+private-data
