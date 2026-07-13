@@ -91,10 +91,37 @@ def asset_delete(request: HttpRequest, pk: int) -> HttpResponse:
 def transaction_list(request: HttpRequest, asset_pk: int) -> HttpResponse:
     asset = get_object_or_404(Asset, pk=asset_pk)
     transactions = asset.transactions.all()
+
+    position = calculate_position(asset)
+    quote = get_quote(asset.ticker)
+    if quote:
+        current_price = Decimal(str(quote.get("regularMarketPrice", 0)))
+        position["current_price"] = current_price
+        position["current_value"] = current_price * position["quantity"]
+    else:
+        position["current_price"] = position["avg_price"]
+        position["current_value"] = position["total_cost"]
+
+    all_assets = Asset.objects.prefetch_related("transactions").all()
+    portfolio_total = Decimal("0")
+    for a in all_assets:
+        pos = calculate_position(a)
+        if pos["quantity"] <= 0:
+            continue
+        q = get_quote(a.ticker)
+        if q:
+            portfolio_total += Decimal(str(q.get("regularMarketPrice", 0))) * pos["quantity"]
+        else:
+            portfolio_total += pos["total_cost"]
+
+    position["portfolio_pct"] = (
+        position["current_value"] / portfolio_total * 100 if portfolio_total > 0 else Decimal("0")
+    )
+
     return render(
         request,
         "portfolio/transaction_list.html",
-        {"asset": asset, "transactions": transactions},
+        {"asset": asset, "transactions": transactions, "position": position},
     )
 
 
